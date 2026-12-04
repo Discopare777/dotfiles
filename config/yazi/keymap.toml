@@ -1,0 +1,27 @@
+# --- Drag and Drop ---
+[[mgr.prepend_keymap]]
+on   = [ "X" ]
+run  = "shell --orphan --confirm -- ripdrag -a -x %s"
+desc = "Ripdrag: Drag selected files to GUI apps"
+
+# --- Trash Management ---
+[[mgr.prepend_keymap]]
+on   = [ "d" ]
+run  = "shell --confirm -- trash-put %s"
+desc = "Move selected files to Trash"
+
+[[mgr.prepend_keymap]]
+on   = [ "D" ]
+run  = "remove"
+desc = "Permanently delete files (bypass Trash)"
+
+# --- External Media Mounts ---
+[[mgr.prepend_keymap]]
+on   = [ "g", "m" ]
+run  = "cd /media/kurt"
+desc = "Go to Media mounts"
+
+[[mgr.prepend_keymap]]
+on   = [ "g", "M" ]
+run  = "cd /run/media/kurt"
+desc = "Go to Run-Media mounts"

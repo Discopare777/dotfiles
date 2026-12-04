@@ -1,0 +1,241 @@
+# i3 config file (v4)
+# Please see https://i3wm.org/docs/userguide.html for a complete reference!
+
+# 1. VARIABLES & WORKSPACES
+set $mod Mod4
+
+# Workspace Definitions
+set $ws1 "1"
+set $ws2 "2"
+set $ws3 "3"
+set $ws4 "4"
+set $ws5 "5"
+set $ws6 "6"
+set $ws7 "7"
+set $ws8 "8"
+set $ws9 "9"
+set $ws10 "10"
+
+
+# 2. APPEARANCE & THEMING
+font pango:IosevkaTerm Nerd Font 18
+
+# Gaps
+gaps inner 8
+gaps outer 4
+# smart_gaps on
+
+# Borders
+default_border pixel 2
+default_floating_border pixel 2
+
+# --- COLORES DE PYWAL ---
+#include /home/kurt/.cache/wal/colors-i3.conf
+
+set_from_resource $bg background #000000
+set_from_resource $fg foreground #ffffff
+set_from_resource $color1 color1 #00ff00
+set_from_resource $color2 color2 #ff0000
+set_from_resource $color4 color4 #0000ff
+set_from_resource $color8 color8 #888888
+
+# Window Colors
+# Estructura:             borde    fondo    texto    indicador  borde_hijo
+client.focused            $color4  $color4  $bg      $color4    $color4
+client.focused_inactive   $bg      $bg      $fg      $bg        $bg
+client.unfocused          $bg      $bg      $fg      $bg        $bg
+client.urgent             $color1  $color1  $fg      $color1    $color1
+client.placeholder        $bg      $bg      $fg      $bg        $bg
+
+
+# 3. WINDOW RULES & BEHAVIOR
+# Drag windows by clicking title bar or holding modifier
+floating_modifier $mod
+tiling_drag modifier titlebar
+
+# App-specific rules
+for_window [class="(?i)ripdrag"] floating enable
+for_window [class="Nsxiv"] floating enable, resize set 1000 px 700 px, move position center
+for_window [class="YaziChooser"] floating enable, resize set 900 600, move position center
+for_window [class="MATLAB R2026a"] floating enable
+for_window [class="Gnome-calculator"] floating enable, resize set 400 600, move position center
+
+# ws rules
+assign [class="Zathura"] workspace number 2
+assign [class="qutebrowser"] workspace number 1
+assign [class="WebApp-Gemini3654"] workspace number 3
+assign [class="Dorion"] workspace number 9
+assign [instance="rmpc"] workspace number 10
+
+
+# 4. AUTOSTART (EXEC / EXEC_ALWAYS)
+# Environment & Daemons
+exec --no-startup-id dex --autostart --environment i3
+exec --no-startup-id /usr/bin/gnome-keyring-daemon --start --components=secrets
+exec --no-startup-id xss-lock --transfer-sleep-lock -- i3lock-color --nofork
+exec --no-startup-id sh -c "sleep 5 && xset s off -dpms"
+exec --no-startup-id nm-applet
+exec --no-startup-id udiskie 
+exec_always --no-startup-id numlockx on
+exec --no-startup-id /usr/lib/policykit-1-gnome/polkit-gnome-authentication-agent-1
+
+# Theming & Compositor (Feh, Pywal, Picom, Polybar)
+# Restore the last wallpaper and Pywal colors
+exec_always --no-startup-id wal -R -n
+exec_always --no-startup-id ~/.fehbg
+# Reload Xresources so terminal (alacritty) picks up the new colors
+exec_always --no-startup-id xrdb -merge ~/.cache/wal/colors.Xresources
+# Reload i3 so it reads the newly generated colors-i3.conf for window borders
+exec_always --no-startup-id killall picom && picom -b
+exec_always --no-startup-id ~/.config/polybar/launch.sh
+
+# Input Devices (Keyboard & Mouse)
+exec --no-startup-id sh -c "sleep 2 && setxkbmap latam"
+exec_always --no-startup-id setxkbmap -option caps:escape
+exec_always --no-startup-id xinput set-prop "Logitech USB Optical Mouse" "libinput Accel Speed" -0.2
+
+# Background Apps & Music
+exec --no-startup-id mpc update
+exec --no-startup-id mpd-brainz
+exec --no-startup-id alacritty --class rmpc -e rmpc 
+
+# 5. KEYBINDINGS: SYSTEM
+bindsym $mod+q kill
+bindsym $mod+Shift+c reload
+bindsym $mod+Shift+r restart
+bindsym $mod+Shift+q exit
+bindsym $mod+Shift+e exec --no-startup-id ~/.local/bin/dmenusys
+
+
+# 6. KEYBINDINGS: APPLICATIONS & SCRIPTS
+bindsym $mod+Return exec alacritty
+bindsym $mod+n exec alacritty -e nvim  
+bindsym $mod+y exec --no-startup-id alacritty -e yazi
+bindsym $mod+Shift+m exec --no-startup-id alacritty --class rmpc -e rmpc
+bindsym $mod+p exec --no-startup-id nemo
+bindsym $mod+b exec --no-startup-id /home/kurt/.local/bin/qutebrowser
+bindsym XF86Calculator exec --no-startup-id gnome-calculator
+
+
+# Launchers & Scripts
+bindsym $mod+d exec --no-startup-id ~/.local/bin/dmenurun
+bindsym $mod+m exec --no-startup-id ~/.local/bin/dmenumusic
+bindsym $mod+u exec --no-startup-id ~/.local/bin/dmenupdf
+bindsym $mod+Shift+n exec --no-startup-id ~/.config/rofi/network-manager/network-manager.sh
+bindsym $mod+Shift+w exec --no-startup-id ~/.local/bin/wallpaper-picker.sh&& qutebrowser ":config-source"
+
+# System Monitors & Tools
+bindsym $mod+Shift+t exec --no-startup-id alacritty -e btop
+bindsym $mod+Shift+s exec --no-startup-id pavucontrol
+bindsym Print exec --no-startup-id flameshot gui
+
+
+# 7. KEYBINDINGS: HARDWARE & MEDIA
+# Audio Controls
+bindsym XF86AudioRaiseVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ +2% && $refresh_i3status
+bindsym XF86AudioLowerVolume exec --no-startup-id pactl set-sink-volume @DEFAULT_SINK@ -2% && $refresh_i3status
+bindsym XF86AudioMute exec --no-startup-id pactl set-sink-mute @DEFAULT_SINK@ toggle && $refresh_i3status
+bindsym XF86AudioMicMute exec --no-startup-id pactl set-source-mute @DEFAULT_SOURCE@ toggle && $refresh_i3status
+
+# Media Controls
+bindsym XF86AudioPlay exec --no-startup-id playerctl play-pause
+bindsym XF86AudioNext exec --no-startup-id playerctl next
+bindsym XF86AudioPrev exec --no-startup-id playerctl previous
+
+# Brightness Controls
+bindsym XF86MonBrightnessUp exec --no-startup-id brightnessctl set +5%
+bindsym XF86MonBrightnessDown exec --no-startup-id brightnessctl set 5%-
+
+
+# 8. KEYBINDINGS: WINDOW MANAGEMENT
+# Change Focus (Vim keys & Arrows)
+bindsym $mod+h focus left
+bindsym $mod+j focus down
+bindsym $mod+k focus up
+bindsym $mod+l focus right
+bindsym $mod+Left focus left
+bindsym $mod+Down focus down
+bindsym $mod+Up focus up
+bindsym $mod+Right focus right
+
+# Move Focused Window (Vim keys & Arrows)
+bindsym $mod+Shift+h move left
+bindsym $mod+Shift+j move down
+bindsym $mod+Shift+k move up
+bindsym $mod+Shift+l move right
+bindsym $mod+Shift+Left move left
+bindsym $mod+Shift+Down move down
+bindsym $mod+Shift+Up move up
+bindsym $mod+Shift+Right move right
+
+# Splits & Layouts
+bindsym $mod+c split h
+bindsym $mod+v split v
+bindsym $mod+s layout stacking
+bindsym $mod+w layout tabbed
+bindsym $mod+e layout toggle split
+
+# Toggles & Parent/Child Focus
+bindsym $mod+f fullscreen toggle
+bindsym $mod+Shift+space floating toggle
+bindsym $mod+space focus mode_toggle
+bindsym $mod+a focus parent
+bindsym $mod+o exec --no-startup-id ~/.config/i3/rotate_windows.py
+
+
+# 9. KEYBINDINGS: WORKSPACES
+# Switch to workspace
+bindsym $mod+1 workspace number $ws1
+bindsym $mod+2 workspace number $ws2
+bindsym $mod+3 workspace number $ws3
+bindsym $mod+4 workspace number $ws4
+bindsym $mod+5 workspace number $ws5
+bindsym $mod+6 workspace number $ws6
+bindsym $mod+7 workspace number $ws7
+bindsym $mod+8 workspace number $ws8
+bindsym $mod+9 workspace number $ws9
+bindsym $mod+0 workspace number $ws10
+
+# Move focused container to workspace
+bindsym $mod+Shift+1 move container to workspace number $ws1
+bindsym $mod+Shift+2 move container to workspace number $ws2
+bindsym $mod+Shift+3 move container to workspace number $ws3
+bindsym $mod+Shift+4 move container to workspace number $ws4
+bindsym $mod+Shift+5 move container to workspace number $ws5
+bindsym $mod+Shift+6 move container to workspace number $ws6
+bindsym $mod+Shift+7 move container to workspace number $ws7
+bindsym $mod+Shift+8 move container to workspace number $ws8
+bindsym $mod+Shift+9 move container to workspace number $ws9
+bindsym $mod+Shift+0 move container to workspace number $ws10
+
+
+# 10. RESIZE MODE
+mode "resize" {
+        bindsym h resize shrink width 5 px or 5 ppt
+        bindsym k resize grow height 5 px or 5 ppt
+        bindsym j resize shrink height 5 px or 5 ppt
+        bindsym l resize grow width 5 px or 5 ppt
+
+        bindsym Left resize shrink width 10 px or 10 ppt
+        bindsym Down resize grow height 10 px or 10 ppt
+        bindsym Up resize shrink height 10 px or 10 ppt
+        bindsym Right resize grow width 10 px or 10 ppt
+
+        bindsym Return mode "default"
+        bindsym Escape mode "default"
+        bindsym $mod+r mode "default"
+}
+bindsym $mod+r mode "resize"
+
+# 11. PVZ2 mode :ws
+mode "pvz2" {
+    bindsym 1 exec --no-startup-id ~/.local/bin/pvz2-slot 1
+    bindsym 2 exec --no-startup-id ~/.local/bin/pvz2-slot 2
+    bindsym 3 exec --no-startup-id ~/.local/bin/pvz2-slot 3
+    bindsym 4 exec --no-startup-id ~/.local/bin/pvz2-slot 4
+    bindsym 5 exec --no-startup-id ~/.local/bin/pvz2-slot 5
+    bindsym 6 exec --no-startup-id ~/.local/bin/pvz2-slot 6
+
+    bindsym Escape mode "default"
+}
+#bindsym $mod+p mode "pvz2"

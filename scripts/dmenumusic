@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+
+# Asegurar rutas de usuario para que i3 encuentre binarios locales (ej. dmenu-bottom)
+export PATH="$HOME/.local/bin:$PATH"
+
+MUSIC_DIR="$HOME/Music"
+MAP_FILE="/tmp/dmenu_music_map.tsv"
+
+# Cargar colores de pywal
+[ -f "$HOME/.cache/wal/colors.sh" ] && source "$HOME/.cache/wal/colors.sh"
+
+# 1. Generar mapa usando tabulación (\t) como separador seguro
+mpc -f $'%artist% - %title%\t%file%' search any "" | while IFS=$'\t' read -r display filepath; do
+    if [[ "$display" =~ ^[[:space:]-]*$ ]]; then
+        display=$(basename "$filepath")
+    fi
+    printf '%s\t%s\n' "$display" "$filepath"
+done > "$MAP_FILE"
+
+# 2. Mostrar solo la columna 1 en dmenu-bottom
+selected_display=$(cut -f1 "$MAP_FILE" | dmenu-bottom -b -i -l 5 -p "󰐒 Next:" \
+    -fn "IosevkaTerm Nerd Font-18" \
+    -nb "${color0:-#141617}" -nf "${color15:-#ffffff}" \
+    -sb "${color4:-#89b4fa}" -sf "${color0:-#141617}")
+
+# Si cancelas, limpiar y salir
+if [ -z "$selected_display" ]; then
+    rm -f "$MAP_FILE"
+    exit 0
+fi
+
+# 3. Buscar coincidencia exacta de la primera columna y extraer la ruta
+filepath=$(awk -F'\t' -v sel="$selected_display" '$1 == sel {print $2; exit}' "$MAP_FILE")
+rm -f "$MAP_FILE"
+
+[ -z "$filepath" ] && exit 0
+
+# 4. Miniatura para Dunst
+mkdir -p "$HOME/.cache/music_thumbs"
+safe_name=$(tr '/' '_' <<< "$filepath")
+thumb="$HOME/.cache/music_thumbs/${safe_name}.jpg"
+
+if [ ! -f "$thumb" ]; then
+    ffmpeg -y -i "$MUSIC_DIR/$filepath" -an -vcodec copy "$thumb" >/dev/null 2>&1
+fi
+
+if [ ! -f "$thumb" ]; then
+    thumb="$HOME/.cache/music_thumbs/000_fallback.jpg"
+fi
+
+notify-send -u low -a "Music Player" -i "$thumb" "🎵 Up Next" "<b>${selected_display}</b> sonará a continuación"
+
+# 5. Insertar en la cola de MPD y reproducir
+mpc insert "$filepath"
+mpc play >/dev/null

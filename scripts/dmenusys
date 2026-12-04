@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+
+# Cargar colores de Pywal
+[ -f "$HOME/.cache/wal/colors.sh" ] && source "$HOME/.cache/wal/colors.sh"
+
+MENU_OPTIONS="󰌾 lock\n󰧻 kill\n󰒲 zzz\n󰑓 reboot\n󰐥 shutdown"
+
+chosen=$(printf "$MENU_OPTIONS" | dmenu -c -i -l 5 -p "󰐥 Power:" \
+    -fn 'IosevkaTerm Nerd Font-18' \
+    -nb "${color0:-#141617}" -nf "${color15:-#ffffff}" \
+    -sb "${color4:-#89b4fa}" -sf "${color0:-#141617}")
+
+case "$chosen" in
+    *"lock"*) 
+        # Ejecuta tu script de bloqueo personalizado
+        "$HOME/.config/i3/scripts/lock.sh" 
+        ;;
+    *"kill"*) 
+        # Submenú de procesos con los mismos colores y fuente
+        pid=$(ps -u "$USER" -o pid,comm,%cpu,%mem | dmenu -c -i -l 10 -p "󰧻 Kill Process:" \
+            -fn 'IosevkaTerm Nerd Font-18' \
+            -nb "${color0:-#141617}" -nf "${color15:-#ffffff}" \
+            -sb "${color4:-#89b4fa}" -sf "${color0:-#141617}" | awk '{print $1}')
+        [ -n "$pid" ] && kill -9 "$pid"
+        ;;
+    *"zzz"*) 
+        slock systemctl suspend -i 
+        ;;
+    *"reboot"*) 
+        systemctl reboot -i 
+        ;;
+    *"shutdown"*) 
+        shutdown now 
+        ;;
+    *) 
+        exit 1 
+        ;;
+esac

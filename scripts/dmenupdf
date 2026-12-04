@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+
+# Base directory to search for PDFs
+TARGET_DIR="$HOME/Uni"
+
+# Load pywal colors if available
+[ -f "$HOME/.cache/wal/colors.sh" ] && source "$HOME/.cache/wal/colors.sh"
+
+# 1. Enter the target directory so dmenu shows relative paths
+cd "$TARGET_DIR" || exit
+
+# 2. Find all PDFs, strip the leading './', and pass the list to dmenu
+choice=$(find . -type f -iname "*.pdf" | sed 's|^\./||' | dmenu-bottom -b -i -l 15 -p "󰈔 PDF:" \
+        -fn "IosevkaTerm Nerd Font-18" \
+        -nb "${color0:-#141617}" -nf "${color15:-#ffffff}" \
+        -sb "${color4:-#89b4fa}" -sf "${color0:-#141617}")
+
+# 3. If a selection was made, open it with Zathura in the background
+if [ -n "$choice" ]; then
+    zathura "$choice" &
+fi

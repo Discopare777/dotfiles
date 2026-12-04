@@ -1,0 +1,6 @@
+#!/bin/bash
+# Force the Java process to offload rendering to the dedicated NVIDIA GPU
+export __NV_PRIME_RENDER_OFFLOAD=1
+export __GLX_VENDOR_LIBRARY_NAME=nvidia
+
+java -jar ~/.local/share/minecraft/sklauncher.jar

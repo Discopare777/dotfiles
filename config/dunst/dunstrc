@@ -1,0 +1,37 @@
+[global]
+    monitor = 0
+    follow = keyboard
+    width = (250, 500)
+    height = (0, 750)
+    offset = (17, 26)
+    padding = 5
+    horizontal_padding = 5
+    gap_size = 3
+    transparency = 35
+    frame_width = 1
+    frame_color="#89b4fa"
+    font = LiterationMono Nerd Font 14
+    corner_radius = 2
+    min_icon_size = 32
+    max_icon_size = 32
+    format = "<b>%s</b>\n%b"
+	word_wrap = yes
+    ellipsize = end
+    markup = full
+    ignore_newline = no
+
+[urgency_low]
+    foreground = "#ffffff"
+    background = "#141617"
+    timeout = 3
+
+[urgency_normal]
+    foreground = "#ffffff"
+    background = "#141617"
+    timeout = 5
+
+[urgency_critical]
+    background = "#C1CAC4"
+    foreground = "#0A2E15"
+    frame_color = "#ff0000"
+    timeout = 15

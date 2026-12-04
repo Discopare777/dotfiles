@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+# Cargar colores de Pywal
+[ -f "$HOME/.cache/wal/colors.sh" ] && source "$HOME/.cache/wal/colors.sh"
+
+# Usar i3-dmenu-desktop para mostrar aplicaciones reales en lugar de comandos puros
+# i3-dmenu-desktop --dmenu="dmenu -c -i -l 8 -p 'Buscar:' \
+i3-dmenu-desktop --dmenu="/usr/local/bin/dmenu -c -i -l 8 -p '󱩾 Search:' \
+    -fn 'IosevkaTerm Nerd Font-18' \
+    -nb '${color0:-#141617}' -nf '${color15:-#ffffff}' \
+    -sb '${color4:-#89b4fa}' -sf '${color0:-#141617}'"
